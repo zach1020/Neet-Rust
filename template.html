@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeetRust ~ Cyberpunk Code Dojo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== CYBERPUNK THEME ===== */
+:root {
+  --bg-deep: #0a0a12;
+  --bg-primary: #0f0f1a;
+  --bg-card: #161625;
+  --bg-card-hover: #1c1c30;
+  --bg-elevated: #1e1e35;
+  --bg-input: #12121f;
+  --neon-pink: #ff2d95;
+  --neon-pink-glow: #ff2d9544;
+  --neon-cyan: #00f0ff;
+  --neon-cyan-glow: #00f0ff33;
+  --neon-purple: #b24dff;
+  --neon-purple-glow: #b24dff44;
+  --neon-yellow: #ffe156;
+  --neon-green: #39ff8f;
+  --neon-green-glow: #39ff8f33;
+  --text-primary: #e8e6f0;
+  --text-secondary: #9896a8;
+  --text-muted: #5d5b6e;
+  --border-color: #2a2a40;
+  --easy-color: #39ff8f;
+  --medium-color: #ffe156;
+  --hard-color: #ff2d95;
+  --radius: 12px;
+  --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Animated cyberpunk grid */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    linear-gradient(rgba(255,45,149,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,45,149,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--neon-pink); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--neon-cyan); }
+
+.app { position: relative; z-index: 1; }
+
+/* ===== HEADER ===== */
+.header {
+  background: linear-gradient(180deg, var(--bg-primary) 0%, transparent 100%);
+  border-bottom: 1px solid var(--border-color);
+  padding: 16px 32px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.header-inner {
+  max-width: 1600px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.logo-icon {
+  font-size: 32px;
+  filter: drop-shadow(0 0 8px var(--neon-pink));
+}
+
+.logo-text {
+  font-family: 'Zen Maru Gothic', 'Outfit', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--neon-pink), var(--neon-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.logo-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 400;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.search-box {
+  position: relative;
+  flex: 1;
+  max-width: 400px;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 10px 16px 10px 40px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: var(--transition);
+}
+
+.search-box input:focus {
+  border-color: var(--neon-pink);
+  box-shadow: 0 0 16px var(--neon-pink-glow);
+}
+
+.search-box::before {
+  content: '\1F50D';
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  opacity: 0.5;
+}
+
+.header-stats {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.stat-badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stat-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.stat-dot.easy { background: var(--easy-color); box-shadow: 0 0 6px var(--neon-green-glow); }
+.stat-dot.medium { background: var(--medium-color); }
+.stat-dot.hard { background: var(--hard-color); box-shadow: 0 0 6px var(--neon-pink-glow); }
+
+.progress-ring {
+  width: 40px;
+  height: 40px;
+  position: relative;
+}
+
+.progress-ring svg { transform: rotate(-90deg); }
+.progress-ring circle { fill: none; stroke-width: 3; }
+.progress-ring .bg { stroke: var(--border-color); }
+.progress-ring .fg {
+  stroke: var(--neon-pink);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s ease;
+  filter: drop-shadow(0 0 4px var(--neon-pink-glow));
+}
+
+.progress-text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--neon-pink);
+}
+
+/* ===== MAIN LAYOUT ===== */
+.main-layout {
+  display: flex;
+  max-width: 1600px;
+  margin: 0 auto;
+  min-height: calc(100vh - 70px);
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 300px;
+  min-width: 300px;
+  border-right: 1px solid var(--border-color);
+  padding: 20px 0;
+  overflow-y: auto;
+  max-height: calc(100vh - 70px);
+  position: sticky;
+  top: 70px;
+  background: var(--bg-primary);
+}
+
+.category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  transition: var(--transition);
+  border-left: 3px solid transparent;
+  user-select: none;
+}
+
+.category-header:hover {
+  color: var(--text-primary);
+  background: var(--bg-card);
+  border-left-color: var(--neon-pink);
+}
+
+.category-header.active {
+  color: var(--neon-pink);
+  border-left-color: var(--neon-pink);
+  background: var(--bg-card);
+}
+
+.category-progress {
+  font-size: 11px;
+  color: var(--neon-green);
+  margin-left: 4px;
+}
+
+.category-problems { display: none; padding: 4px 0; }
+.category-problems.open { display: block; }
+
+.problem-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 20px 8px 28px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-secondary);
+  transition: var(--transition);
+  border-left: 3px solid transparent;
+}
+
+.problem-item:hover {
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.problem-item.active {
+  background: var(--bg-card);
+  color: var(--neon-cyan);
+  border-left-color: var(--neon-cyan);
+}
+
+.problem-item.completed { color: var(--neon-green); }
+.problem-item .check { font-size: 14px; opacity: 0.3; }
+.problem-item.completed .check {
+  opacity: 1;
+  color: var(--neon-green);
+  text-shadow: 0 0 8px var(--neon-green-glow);
+}
+
+.problem-diff {
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.problem-diff.easy { color: var(--easy-color); background: rgba(57,255,143,0.1); }
+.problem-diff.medium { color: var(--medium-color); background: rgba(255,225,86,0.1); }
+.problem-diff.hard { color: var(--hard-color); background: rgba(255,45,149,0.1); }
+
+/* ===== CONTENT ===== */
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ===== WELCOME SCREEN ===== */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 40px;
+  text-align: center;
+  flex: 1;
+}
+
+.welcome-mascot {
+  font-size: 80px;
+  margin-bottom: 24px;
+  animation: bounce 2s ease-in-out infinite;
+  filter: drop-shadow(0 0 20px var(--neon-pink-glow));
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.welcome h1 {
+  font-family: 'Zen Maru Gothic', 'Outfit', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple), var(--neon-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 12px;
+}
+
+.welcome p {
+  color: var(--text-secondary);
+  font-size: 16px;
+  max-width: 500px;
+  line-height: 1.6;
+}
+
+.welcome-stats {
+  display: flex;
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.welcome-stat {
+  padding: 16px 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.welcome-stat .number { font-size: 28px; font-weight: 700; }
+.welcome-stat .label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.welcome-stat.easy .number { color: var(--easy-color); }
+.welcome-stat.medium .number { color: var(--medium-color); }
+.welcome-stat.hard .number { color: var(--hard-color); }
+
+/* ===== PROBLEM VIEW ===== */
+.problem-view {
+  display: none;
+  flex-direction: column;
+  height: calc(100vh - 70px);
+}
+
+.problem-view.active { display: flex; }
+
+.problem-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.problem-title-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.problem-number {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.problem-name { font-size: 18px; font-weight: 600; }
+
+.problem-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn {
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.btn:hover { background: var(--bg-elevated); border-color: var(--neon-pink); }
+
+.btn-run {
+  background: linear-gradient(135deg, var(--neon-green), #00cc6a);
+  border-color: var(--neon-green);
+  color: #000;
+  font-weight: 700;
+}
+
+.btn-run:hover {
+  box-shadow: 0 0 20px var(--neon-green-glow);
+  transform: translateY(-1px);
+}
+
+.btn-run:active { transform: translateY(0); }
+.btn-run.loading { opacity: 0.7; pointer-events: none; }
+
+.btn-solution { border-color: var(--neon-purple); color: var(--neon-purple); }
+.btn-solution:hover { background: rgba(178,77,255,0.1); box-shadow: 0 0 16px var(--neon-purple-glow); }
+
+.btn-hint { border-color: var(--neon-yellow); color: var(--neon-yellow); }
+.btn-hint:hover { background: rgba(255,225,86,0.1); }
+
+.btn-mark { border-color: var(--neon-green); color: var(--neon-green); }
+.btn-mark:hover { background: rgba(57,255,143,0.1); }
+.btn-mark.completed { background: rgba(57,255,143,0.15); border-color: var(--neon-green); }
+
+.btn-leetcode { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+.btn-leetcode:hover { background: rgba(0,240,255,0.1); }
+
+.btn-reset { border-color: var(--hard-color); color: var(--hard-color); }
+.btn-reset:hover { background: rgba(255,45,149,0.1); }
+
+/* Split pane */
+.split-pane {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.pane-left {
+  width: 40%;
+  min-width: 300px;
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pane-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  flex-shrink: 0;
+}
+
+.tab {
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+  transition: var(--transition);
+}
+
+.tab:hover { color: var(--text-primary); }
+.tab.active { color: var(--neon-pink); border-bottom-color: var(--neon-pink); }
+
+/* Panels */
+.description-panel {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+  line-height: 1.7;
+  font-size: 14px;
+  display: none;
+}
+
+.description-panel.active { display: block; }
+
+.description-panel h3 {
+  color: var(--neon-cyan);
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 20px 0 10px 0;
+}
+
+.description-panel h3:first-child { margin-top: 0; }
+.description-panel p, .description-panel li { color: var(--text-secondary); }
+
+.description-panel code {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--bg-elevated);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--neon-cyan);
+}
+
+.complexity-box {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* Problem description styling */
+.desc-statement {
+  color: var(--text-secondary);
+  line-height: 1.8;
+  margin-bottom: 20px;
+}
+
+.desc-example {
+  margin: 12px 0;
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--neon-cyan);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+
+.desc-example-title {
+  color: var(--neon-cyan);
+  font-weight: 700;
+  font-size: 12px;
+  margin-bottom: 6px;
+  font-family: 'Outfit', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.desc-example .label {
+  color: var(--neon-pink);
+  font-weight: 600;
+}
+
+.desc-constraints {
+  margin: 16px 0;
+  padding: 14px 16px;
+  background: rgba(178,77,255,0.05);
+  border: 1px solid rgba(178,77,255,0.15);
+  border-radius: var(--radius);
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+
+.desc-constraints-title {
+  color: var(--neon-purple);
+  font-weight: 600;
+  font-size: 12px;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.desc-constraints code {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--bg-elevated);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 11px;
+  color: var(--neon-purple);
+}
+
+.desc-divider {
+  border: none;
+  border-top: 1px solid var(--border-color);
+  margin: 24px 0;
+}
+
+.solution-panel {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
+.solution-panel.active { display: flex; }
+
+.solution-code {
+  flex: 1;
+  overflow: auto;
+  padding: 20px;
+  background: var(--bg-deep);
+}
+
+.solution-code pre {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.hint-panel {
+  display: none;
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.hint-panel.active { display: flex; flex-direction: column; }
+
+.hint-box {
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(255,225,86,0.05), rgba(255,225,86,0.02));
+  border: 1px solid rgba(255,225,86,0.2);
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.hint-box .hint-title {
+  color: var(--neon-yellow);
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Editor */
+.editor-container {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Output */
+.output-panel {
+  height: 180px;
+  min-height: 100px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.output-header {
+  padding: 8px 16px;
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.output-status {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.output-status.success { background: var(--neon-green); box-shadow: 0 0 8px var(--neon-green-glow); }
+.output-status.error { background: var(--hard-color); box-shadow: 0 0 8px var(--neon-pink-glow); }
+.output-status.running { background: var(--neon-yellow); animation: pulse 1s infinite; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.output-body {
+  flex: 1;
+  overflow: auto;
+  padding: 12px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  background: var(--bg-deep);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.output-body.error { color: var(--hard-color); }
+.output-body.success { color: var(--neon-green); }
+
+/* ===== MOBILE ===== */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main-layout { flex-direction: column; }
+  .split-pane { flex-direction: column; }
+  .pane-left { width: 100%; min-width: 0; max-height: 40vh; }
+  .pane-right { flex: 1; }
+  .header-stats { display: none; }
+}
+
+/* Neon pulse for active item */
+@keyframes neon-pulse {
+  0%, 100% { box-shadow: 0 0 5px var(--neon-pink-glow); }
+  50% { box-shadow: 0 0 20px var(--neon-pink-glow), 0 0 40px var(--neon-pink-glow); }
+}
+
+/* ===== TIMER ===== */
+.timer-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border-right: 1px solid var(--border-color);
+  margin-right: 4px;
+}
+
+.timer-display {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--neon-cyan);
+  min-width: 64px;
+  text-align: center;
+  text-shadow: 0 0 8px var(--neon-cyan-glow);
+}
+
+.timer-best {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--neon-yellow);
+  white-space: nowrap;
+}
+
+.btn-timer {
+  padding: 5px 10px;
+  font-size: 11px;
+}
+
+.btn-timer-start { border-color: var(--neon-green); color: var(--neon-green); }
+.btn-timer-start:hover { background: rgba(57,255,143,0.1); }
+.btn-timer-stop { border-color: var(--neon-yellow); color: var(--neon-yellow); }
+.btn-timer-stop:hover { background: rgba(255,225,86,0.1); }
+.btn-timer-reset { border-color: var(--text-muted); color: var(--text-muted); }
+.btn-timer-reset:hover { background: rgba(93,91,110,0.2); }
+
+/* ===== OUTPUT TOGGLE ===== */
+.output-toggle {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+}
+
+.output-toggle-btn {
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  background: none;
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: var(--transition);
+}
+
+.output-toggle-btn.active {
+  color: var(--neon-cyan);
+  border-color: var(--neon-cyan);
+  background: rgba(0,240,255,0.1);
+}
+
+.output-toggle-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--text-secondary);
+}
+
+/* ===== DATA MANAGEMENT ===== */
+.data-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.btn-data {
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.btn-data:hover {
+  border-color: var(--neon-purple);
+  color: var(--neon-purple);
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo" onclick="showWelcome()">
+        <span class="logo-icon">&#x1F980;</span>
+        <div>
+          <div class="logo-text">NeetRust</div>
+          <div class="logo-sub">Cyberpunk Code Dojo</div>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search problems... (Ctrl+K)" autocomplete="off">
+      </div>
+
+      <div class="header-stats">
+        <div class="stat-badge"><span class="stat-dot easy"></span><span id="easyCount">0</span>/__EASY_COUNT__</div>
+        <div class="stat-badge"><span class="stat-dot medium"></span><span id="medCount">0</span>/__MED_COUNT__</div>
+        <div class="stat-badge"><span class="stat-dot hard"></span><span id="hardCount">0</span>/__HARD_COUNT__</div>
+        <div class="progress-ring">
+          <svg width="40" height="40">
+            <circle class="bg" cx="20" cy="20" r="17"/>
+            <circle class="fg" id="progressCircle" cx="20" cy="20" r="17"
+              stroke-dasharray="106.8" stroke-dashoffset="106.8"/>
+          </svg>
+          <span class="progress-text" id="progressPct">0%</span>
+        </div>
+        <div class="data-actions">
+          <button class="btn-data" onclick="exportData()" title="Export your progress as JSON">Export</button>
+          <button class="btn-data" onclick="importData()" title="Import progress from JSON backup">Import</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-layout">
+    <!-- SIDEBAR -->
+    <nav class="sidebar" id="sidebar"></nav>
+
+    <!-- CONTENT -->
+    <main class="content">
+      <!-- Welcome -->
+      <div class="welcome" id="welcomeScreen">
+        <div class="welcome-mascot">&#x1F980;</div>
+        <h1>Welcome to NeetRust!</h1>
+        <p>Master the NeetCode 150 in Rust. Pick a problem from the sidebar, write your solution, and run it against test cases. Ganbatte!</p>
+        <div class="welcome-stats">
+          <div class="welcome-stat easy"><div class="number">__EASY_COUNT__</div><div class="label">Easy</div></div>
+          <div class="welcome-stat medium"><div class="number">__MED_COUNT__</div><div class="label">Medium</div></div>
+          <div class="welcome-stat hard"><div class="number">__HARD_COUNT__</div><div class="label">Hard</div></div>
+        </div>
+      </div>
+
+      <!-- Problem View -->
+      <div class="problem-view" id="problemView">
+        <div class="problem-header">
+          <div class="problem-title-area">
+            <span class="problem-number" id="probNum">#217</span>
+            <span class="problem-name" id="probName">Contains Duplicate</span>
+            <span class="problem-diff" id="probDiff">Easy</span>
+          </div>
+          <div class="timer-section">
+            <span class="timer-display" id="timerDisplay">00:00</span>
+            <span class="timer-best" id="timerBest"></span>
+            <button class="btn btn-timer btn-timer-start" id="btnTimerToggle" onclick="toggleTimer()">Start</button>
+            <button class="btn btn-timer btn-timer-reset" onclick="resetTimer()">Reset</button>
+          </div>
+          <div class="problem-actions">
+            <button class="btn btn-mark" id="btnMark" onclick="toggleComplete()">Mark Complete</button>
+            <button class="btn btn-reset" onclick="resetCode()">Reset</button>
+            <button class="btn btn-leetcode" id="btnLeetcode" onclick="openLeetcode()">LeetCode</button>
+            <button class="btn btn-run" id="btnRun" onclick="runCode()">&#x25B6; Run</button>
+          </div>
+        </div>
+
+        <div class="split-pane">
+          <!-- Left: Description / Hint / Solution -->
+          <div class="pane-left">
+            <div class="tabs">
+              <div class="tab active" data-tab="desc" onclick="switchTab(this, 'desc')">Description</div>
+              <div class="tab" data-tab="hint" onclick="switchTab(this, 'hint')">Hint</div>
+              <div class="tab" data-tab="solution" onclick="switchTab(this, 'solution')">Solution</div>
+            </div>
+            <div class="description-panel active" id="descPanel"></div>
+            <div class="hint-panel" id="hintPanel"></div>
+            <div class="solution-panel" id="solutionPanel">
+              <div class="solution-code"><pre id="solutionCode"></pre></div>
+            </div>
+          </div>
+
+          <!-- Right: Editor + Output -->
+          <div class="pane-right">
+            <div class="editor-container" id="editorContainer"></div>
+            <div class="output-panel">
+              <div class="output-header">
+                <span class="output-status" id="outputStatus"></span>
+                Output
+                <div class="output-toggle">
+                  <button class="output-toggle-btn active" id="btnSimple" onclick="setOutputMode('simple')">Simple</button>
+                  <button class="output-toggle-btn" id="btnFull" onclick="setOutputMode('full')">Full</button>
+                </div>
+              </div>
+              <div class="output-body" id="outputBody">Click "Run" to compile and execute your code...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Monaco Editor -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+
+<script>
+// ===== DATA =====
+const DATA = __DATA_JSON__;
+
+// ===== STATE =====
+let editor = null;
+let currentProblem = null;
+let completed = JSON.parse(localStorage.getItem('neetrust_completed') || '{}');
+let savedCode = JSON.parse(localStorage.getItem('neetrust_code') || '{}');
+let bestTimes = JSON.parse(localStorage.getItem('neetrust_best_times') || '{}');
+let outputMode = localStorage.getItem('neetrust_output_mode') || 'simple';
+let lastRunResult = null;
+let timerInterval = null;
+let timerSeconds = 0;
+let timerRunning = false;
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', function() {
+  renderSidebar();
+  updateProgress();
+  initMonaco();
+  initSearch();
+  initKeyboard();
+  setOutputMode(outputMode);
+});
+
+function initMonaco() {
+  require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs' }});
+  require(['vs/editor/editor.main'], function() {
+    monaco.editor.defineTheme('cyberpunk', {
+      base: 'vs-dark',
+      inherit: true,
+      rules: [
+        { token: 'comment', foreground: '5d5b6e', fontStyle: 'italic' },
+        { token: 'keyword', foreground: 'ff2d95', fontStyle: 'bold' },
+        { token: 'keyword.control', foreground: 'ff2d95' },
+        { token: 'type', foreground: '00f0ff' },
+        { token: 'type.identifier', foreground: '00f0ff' },
+        { token: 'string', foreground: '39ff8f' },
+        { token: 'string.escape', foreground: 'ffe156' },
+        { token: 'number', foreground: 'b24dff' },
+        { token: 'delimiter', foreground: 'e8e6f0' },
+        { token: 'delimiter.bracket', foreground: 'ffe156' },
+        { token: 'operator', foreground: 'ff2d95' },
+        { token: 'variable', foreground: 'e8e6f0' },
+        { token: 'function', foreground: '00f0ff' },
+        { token: 'attribute', foreground: 'ffe156' },
+        { token: 'macro', foreground: 'b24dff' },
+        { token: 'constant', foreground: 'b24dff' },
+      ],
+      colors: {
+        'editor.background': '#0a0a12',
+        'editor.foreground': '#e8e6f0',
+        'editor.lineHighlightBackground': '#161625',
+        'editor.selectionBackground': '#ff2d9533',
+        'editor.inactiveSelectionBackground': '#ff2d9522',
+        'editorCursor.foreground': '#ff2d95',
+        'editorLineNumber.foreground': '#5d5b6e',
+        'editorLineNumber.activeForeground': '#ff2d95',
+        'editor.selectionHighlightBackground': '#00f0ff22',
+        'editorIndentGuide.background': '#2a2a40',
+        'editorIndentGuide.activeBackground': '#ff2d9544',
+        'editorBracketMatch.background': '#ff2d9522',
+        'editorBracketMatch.border': '#ff2d95',
+        'scrollbarSlider.background': '#ff2d9533',
+        'scrollbarSlider.hoverBackground': '#ff2d9555',
+        'scrollbarSlider.activeBackground': '#ff2d95',
+        'editorWidget.background': '#161625',
+        'editorSuggestWidget.background': '#161625',
+        'editorSuggestWidget.border': '#2a2a40',
+        'editorSuggestWidget.selectedBackground': '#1e1e35',
+        'list.hoverBackground': '#1e1e35',
+      }
+    });
+
+    editor = monaco.editor.create(document.getElementById('editorContainer'), {
+      value: '// Select a problem from the sidebar to begin!\nfn main() {\n    println!("Hello, NeetRust!");\n}',
+      language: 'rust',
+      theme: 'cyberpunk',
+      fontFamily: "'JetBrains Mono', monospace",
+      fontSize: 14,
+      lineHeight: 22,
+      minimap: { enabled: false },
+      scrollBeyondLastLine: false,
+      padding: { top: 16, bottom: 16 },
+      renderLineHighlight: 'all',
+      smoothScrolling: true,
+      cursorBlinking: 'smooth',
+      cursorSmoothCaretAnimation: 'on',
+      bracketPairColorization: { enabled: true },
+      guides: { bracketPairs: true },
+      tabSize: 4,
+      automaticLayout: true,
+    });
+
+    // Ctrl+Enter to run
+    editor.addAction({
+      id: 'run-code',
+      label: 'Run Code',
+      keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter],
+      run: function() { runCode(); }
+    });
+
+    // Auto-save
+    editor.onDidChangeModelContent(function() {
+      if (currentProblem) {
+        savedCode[currentProblem.id] = editor.getValue();
+        localStorage.setItem('neetrust_code', JSON.stringify(savedCode));
+      }
+    });
+  });
+}
+
+// ===== SIDEBAR =====
+function renderSidebar() {
+  var sidebar = document.getElementById('sidebar');
+  var html = '';
+
+  DATA.categories.forEach(function(cat) {
+    var completedCount = cat.problems.filter(function(p) { return completed[p.id]; }).length;
+    var isOpen = currentProblem && cat.problems.some(function(p) { return p.id === currentProblem.id; });
+
+    html += '<div class="sidebar-section" data-cat="' + cat.id + '">';
+    html += '<div class="category-header ' + (isOpen ? 'active' : '') + '" onclick="toggleCategory(' + cat.id + ')">';
+    html += '<span>' + cat.name + '</span>';
+    html += '<span><span class="category-progress">' + completedCount + '/' + cat.problems.length + '</span></span>';
+    html += '</div>';
+    html += '<div class="category-problems ' + (isOpen ? 'open' : '') + '" id="cat-' + cat.id + '">';
+
+    cat.problems.forEach(function(p) {
+      var isActive = currentProblem && currentProblem.id === p.id;
+      var isCompleted = completed[p.id];
+      html += '<div class="problem-item ' + (isActive ? 'active' : '') + ' ' + (isCompleted ? 'completed' : '') + '"';
+      html += ' onclick="loadProblem(' + p.id + ')" data-pid="' + p.id + '">';
+      html += '<span class="check">' + (isCompleted ? '\u2714' : '\u25CB') + '</span>';
+      html += '<span class="problem-label">#' + p.id + ' ' + p.name + '</span>';
+      html += '<span class="problem-diff ' + p.difficulty.toLowerCase() + '">' + p.difficulty + '</span>';
+      html += '</div>';
+    });
+
+    html += '</div></div>';
+  });
+
+  sidebar.innerHTML = html;
+}
+
+function toggleCategory(catId) {
+  var el = document.getElementById('cat-' + catId);
+  var header = el.previousElementSibling;
+  el.classList.toggle('open');
+  header.classList.toggle('active');
+}
+
+// ===== LOAD PROBLEM =====
+function findProblem(id) {
+  for (var i = 0; i < DATA.categories.length; i++) {
+    var cat = DATA.categories[i];
+    for (var j = 0; j < cat.problems.length; j++) {
+      var p = cat.problems[j];
+      if (p.id === id) {
+        return Object.assign({}, p, { categoryName: cat.name });
+      }
+    }
+  }
+  return null;
+}
+
+function loadProblem(id) {
+  var prob = findProblem(id);
+  if (!prob) return;
+  currentProblem = prob;
+
+  document.getElementById('welcomeScreen').style.display = 'none';
+  var pv = document.getElementById('problemView');
+  pv.style.display = 'flex';
+  pv.classList.add('active');
+
+  document.getElementById('probNum').textContent = '#' + prob.id;
+  document.getElementById('probName').textContent = prob.name;
+  var diffEl = document.getElementById('probDiff');
+  diffEl.textContent = prob.difficulty;
+  diffEl.className = 'problem-diff ' + prob.difficulty.toLowerCase();
+
+  updateMarkButton();
+  renderDescription(prob);
+  renderHint(prob);
+  document.getElementById('solutionCode').textContent = prob.code;
+
+  if (editor) {
+    var code = savedCode[prob.id] || prob.starter;
+    editor.setValue(code);
+    editor.setScrollTop(0);
+    editor.focus();
+  }
+
+  resetOutput();
+  resetTimer();
+  updateBestTimeDisplay();
+  switchTab(document.querySelector('.tab[data-tab="desc"]'), 'desc');
+  renderSidebar();
+}
+
+function renderDescription(prob) {
+  var panel = document.getElementById('descPanel');
+  var html = '';
+
+  // Render problem description if available
+  if (prob.description) {
+    html += renderProblemDescription(prob.description);
+    html += '<hr class="desc-divider">';
+  }
+
+  // Render approach/complexity from explanation
+  var lines = prob.explanation.split('\n');
+  for (var i = 0; i < lines.length; i++) {
+    var trimmed = lines[i].trim();
+    if (trimmed.startsWith('Key Idea:')) {
+      html += '<h3>Key Idea</h3>';
+      var rest = trimmed.replace('Key Idea:', '').trim();
+      if (rest) html += '<p>' + formatText(rest) + '</p>';
+    } else if (trimmed.startsWith('Approach:')) {
+      html += '<h3>Approach</h3>';
+    } else if (trimmed.startsWith('Time Complexity:')) {
+      html += '<div class="complexity-box"><strong>Time:</strong> ' + formatText(trimmed.replace('Time Complexity:', '').trim()) + '</div>';
+    } else if (trimmed.startsWith('Space Complexity:')) {
+      html += '<div class="complexity-box"><strong>Space:</strong> ' + formatText(trimmed.replace('Space Complexity:', '').trim()) + '</div>';
+    } else if (trimmed) {
+      html += '<p>' + formatText(trimmed) + '</p>';
+    }
+  }
+
+  panel.innerHTML = html;
+}
+
+function renderProblemDescription(desc) {
+  var html = '';
+  var lines = desc.split('\n');
+  var inExample = false;
+  var inConstraints = false;
+  var exampleLines = [];
+  var constraintLines = [];
+  var statementLines = [];
+  var exampleCount = 0;
+
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    var trimmed = line.trim();
+
+    if (trimmed.match(/^Example\s*\d*\s*:/i)) {
+      // Flush previous example
+      if (inExample && exampleLines.length > 0) {
+        html += buildExampleBox(exampleCount, exampleLines);
+        exampleLines = [];
+      }
+      if (inConstraints && constraintLines.length > 0) {
+        html += buildConstraintsBox(constraintLines);
+        constraintLines = [];
+        inConstraints = false;
+      }
+      // Flush statement
+      if (!inExample && statementLines.length > 0) {
+        html += '<div class="desc-statement">' + statementLines.map(function(l) { return '<p>' + escapeHtml(l) + '</p>'; }).join('') + '</div>';
+        statementLines = [];
+      }
+      inExample = true;
+      inConstraints = false;
+      exampleCount++;
+    } else if (trimmed.match(/^Constraints?\s*:/i)) {
+      // Flush example
+      if (inExample && exampleLines.length > 0) {
+        html += buildExampleBox(exampleCount, exampleLines);
+        exampleLines = [];
+      }
+      inExample = false;
+      inConstraints = true;
+    } else if (inExample) {
+      if (trimmed) exampleLines.push(trimmed);
+    } else if (inConstraints) {
+      if (trimmed) constraintLines.push(trimmed);
+    } else {
+      if (trimmed) statementLines.push(trimmed);
+    }
+  }
+
+  // Flush remaining
+  if (statementLines.length > 0) {
+    html += '<div class="desc-statement">' + statementLines.map(function(l) { return '<p>' + escapeHtml(l) + '</p>'; }).join('') + '</div>';
+  }
+  if (inExample && exampleLines.length > 0) {
+    html += buildExampleBox(exampleCount, exampleLines);
+  }
+  if (inConstraints && constraintLines.length > 0) {
+    html += buildConstraintsBox(constraintLines);
+  }
+
+  return html;
+}
+
+function buildExampleBox(num, lines) {
+  var content = '<div class="desc-example"><div class="desc-example-title">Example ' + num + '</div>';
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    if (line.match(/^Input\s*:/i)) {
+      content += '<span class="label">Input:</span> ' + escapeHtml(line.replace(/^Input\s*:\s*/i, '')) + '\n';
+    } else if (line.match(/^Output\s*:/i)) {
+      content += '<span class="label">Output:</span> ' + escapeHtml(line.replace(/^Output\s*:\s*/i, '')) + '\n';
+    } else if (line.match(/^Explanation\s*:/i)) {
+      content += '<span class="label">Explanation:</span> ' + escapeHtml(line.replace(/^Explanation\s*:\s*/i, '')) + '\n';
+    } else {
+      content += escapeHtml(line) + '\n';
+    }
+  }
+  content += '</div>';
+  return content;
+}
+
+function buildConstraintsBox(lines) {
+  var content = '<div class="desc-constraints"><div class="desc-constraints-title">Constraints</div>';
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i].replace(/^-\s*/, '');
+    content += '<div>' + escapeHtml(line).replace(/(\d+\^?\d*)/g, '<code>$1</code>').replace(/&lt;=/g, '\u2264').replace(/&gt;=/g, '\u2265') + '</div>';
+  }
+  content += '</div>';
+  return content;
+}
+
+function escapeHtml(text) {
+  var div = document.createElement('div');
+  div.appendChild(document.createTextNode(text));
+  return div.innerHTML;
+}
+
+function renderHint(prob) {
+  var panel = document.getElementById('hintPanel');
+  var lines = prob.explanation.split('\n');
+  var keyIdea = '';
+  var capturing = false;
+
+  for (var i = 0; i < lines.length; i++) {
+    var trimmed = lines[i].trim();
+    if (trimmed.startsWith('Key Idea:')) {
+      capturing = true;
+      keyIdea = trimmed.replace('Key Idea:', '').trim();
+    } else if (trimmed.startsWith('Approach:') || trimmed.startsWith('Time Complexity:')) {
+      capturing = false;
+    } else if (capturing && trimmed) {
+      keyIdea += ' ' + trimmed;
+    }
+  }
+
+  panel.innerHTML = '<div class="hint-box"><div class="hint-title">\uD83D\uDCA1 Hint</div><p>' + formatText(keyIdea) + '</p></div>';
+}
+
+function formatText(text) {
+  return text
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/O\(([^)]+)\)/g, '<code>O($1)</code>');
+}
+
+// ===== TABS =====
+function switchTab(tabEl, tabName) {
+  var tabs = document.querySelectorAll('.pane-left .tab');
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+  tabEl.classList.add('active');
+
+  document.getElementById('descPanel').className = 'description-panel ' + (tabName === 'desc' ? 'active' : '');
+  document.getElementById('hintPanel').className = 'hint-panel ' + (tabName === 'hint' ? 'active' : '');
+  document.getElementById('solutionPanel').className = 'solution-panel ' + (tabName === 'solution' ? 'active' : '');
+}
+
+// ===== RUN CODE =====
+async function runCode() {
+  if (!editor || !currentProblem) return;
+
+  var btn = document.getElementById('btnRun');
+  var statusEl = document.getElementById('outputStatus');
+  var bodyEl = document.getElementById('outputBody');
+
+  btn.classList.add('loading');
+  btn.innerHTML = '\u23F3 Running...';
+  statusEl.className = 'output-status running';
+  bodyEl.className = 'output-body';
+  bodyEl.textContent = 'Compiling and running...\n';
+
+  var code = editor.getValue();
+
+  try {
+    var resp = await fetch('https://play.rust-lang.org/execute', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        channel: 'stable',
+        mode: 'debug',
+        edition: '2021',
+        crateType: 'bin',
+        tests: false,
+        code: code,
+        backtrace: false,
+      })
+    });
+
+    var data = await resp.json();
+    lastRunResult = data;
+    displayOutput(data);
+  } catch (err) {
+    statusEl.className = 'output-status error';
+    bodyEl.className = 'output-body error';
+    bodyEl.textContent = 'Network error: Could not reach Rust Playground.\nMake sure you have internet access.\n\n' + err.message;
+  }
+
+  btn.classList.remove('loading');
+  btn.innerHTML = '\u25B6 Run';
+}
+
+// ===== OUTPUT DISPLAY =====
+function simplifyStderr(stderr) {
+  var lines = stderr.split('\n');
+  var result = [];
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    if (line.match(/^\s*Compiling\s/)) continue;
+    if (line.match(/^\s*Finished\s/)) continue;
+    if (line.match(/^\s*Running\s/)) continue;
+    if (line.match(/^error: aborting due to/)) continue;
+    if (line.match(/^error\[E\d+\]: aborting/)) continue;
+    if (line.match(/^For more information about/)) continue;
+    if (line.match(/^Some errors have detailed/)) continue;
+    result.push(line);
+  }
+  while (result.length && !result[0].trim()) result.shift();
+  while (result.length && !result[result.length - 1].trim()) result.pop();
+  return result.join('\n');
+}
+
+function displayOutput(data) {
+  var statusEl = document.getElementById('outputStatus');
+  var bodyEl = document.getElementById('outputBody');
+
+  if (data.success) {
+    statusEl.className = 'output-status success';
+    bodyEl.className = 'output-body success';
+    bodyEl.textContent = data.stdout || '(no output)';
+    if (data.stderr && outputMode === 'full') {
+      bodyEl.textContent += '\n--- Warnings ---\n' + data.stderr;
+    }
+  } else {
+    statusEl.className = 'output-status error';
+    bodyEl.className = 'output-body error';
+    if (outputMode === 'simple') {
+      bodyEl.textContent = simplifyStderr(data.stderr || 'Compilation failed');
+    } else {
+      bodyEl.textContent = data.stderr || 'Compilation failed';
+    }
+  }
+}
+
+function setOutputMode(mode) {
+  outputMode = mode;
+  localStorage.setItem('neetrust_output_mode', mode);
+  document.getElementById('btnSimple').className = 'output-toggle-btn' + (mode === 'simple' ? ' active' : '');
+  document.getElementById('btnFull').className = 'output-toggle-btn' + (mode === 'full' ? ' active' : '');
+  if (lastRunResult) displayOutput(lastRunResult);
+}
+
+// ===== ACTIONS =====
+function toggleComplete() {
+  if (!currentProblem) return;
+  if (completed[currentProblem.id]) {
+    delete completed[currentProblem.id];
+  } else {
+    completed[currentProblem.id] = true;
+    saveBestTime();
+  }
+  localStorage.setItem('neetrust_completed', JSON.stringify(completed));
+  updateMarkButton();
+  updateProgress();
+  renderSidebar();
+}
+
+function updateMarkButton() {
+  var btn = document.getElementById('btnMark');
+  if (completed[currentProblem.id]) {
+    btn.textContent = '\u2714 Completed';
+    btn.classList.add('completed');
+  } else {
+    btn.textContent = 'Mark Complete';
+    btn.classList.remove('completed');
+  }
+}
+
+function resetCode() {
+  if (!currentProblem || !editor) return;
+  if (confirm('Reset to starter code? Your changes will be lost.')) {
+    editor.setValue(currentProblem.starter);
+    delete savedCode[currentProblem.id];
+    localStorage.setItem('neetrust_code', JSON.stringify(savedCode));
+    resetOutput();
+  }
+}
+
+function resetOutput() {
+  document.getElementById('outputStatus').className = 'output-status';
+  document.getElementById('outputBody').className = 'output-body';
+  document.getElementById('outputBody').textContent = 'Click "Run" or press Ctrl+Enter to compile and run...';
+}
+
+function openLeetcode() {
+  if (currentProblem) window.open(currentProblem.leetcode_url, '_blank');
+}
+
+function showWelcome() {
+  currentProblem = null;
+  document.getElementById('welcomeScreen').style.display = 'flex';
+  document.getElementById('problemView').style.display = 'none';
+  document.getElementById('problemView').classList.remove('active');
+  renderSidebar();
+}
+
+// ===== PROGRESS =====
+function updateProgress() {
+  var total = DATA.categories.reduce(function(s, c) { return s + c.problems.length; }, 0);
+  var easyDone = 0, medDone = 0, hardDone = 0;
+
+  DATA.categories.forEach(function(cat) {
+    cat.problems.forEach(function(p) {
+      if (completed[p.id]) {
+        if (p.difficulty === 'Easy') easyDone++;
+        else if (p.difficulty === 'Medium') medDone++;
+        else hardDone++;
+      }
+    });
+  });
+
+  document.getElementById('easyCount').textContent = easyDone;
+  document.getElementById('medCount').textContent = medDone;
+  document.getElementById('hardCount').textContent = hardDone;
+
+  var totalDone = easyDone + medDone + hardDone;
+  var pct = Math.round((totalDone / total) * 100);
+  document.getElementById('progressPct').textContent = pct + '%';
+
+  var circle = document.getElementById('progressCircle');
+  var circumference = 2 * Math.PI * 17;
+  circle.style.strokeDashoffset = circumference - (totalDone / total) * circumference;
+}
+
+// ===== SEARCH =====
+function initSearch() {
+  var input = document.getElementById('searchInput');
+  input.addEventListener('input', function(e) {
+    var q = e.target.value.toLowerCase().trim();
+    if (!q) {
+      renderSidebar();
+      return;
+    }
+
+    var sidebar = document.getElementById('sidebar');
+    var html = '';
+
+    DATA.categories.forEach(function(cat) {
+      var matching = cat.problems.filter(function(p) {
+        return p.name.toLowerCase().includes(q) ||
+          p.id.toString().includes(q) ||
+          cat.name.toLowerCase().includes(q);
+      });
+
+      if (matching.length > 0) {
+        html += '<div class="sidebar-section">';
+        html += '<div class="category-header active">' + cat.name + '</div>';
+        html += '<div class="category-problems open">';
+
+        matching.forEach(function(p) {
+          var isActive = currentProblem && currentProblem.id === p.id;
+          var isCompleted = completed[p.id];
+          html += '<div class="problem-item ' + (isActive ? 'active' : '') + ' ' + (isCompleted ? 'completed' : '') + '"';
+          html += ' onclick="loadProblem(' + p.id + ')">';
+          html += '<span class="check">' + (isCompleted ? '\u2714' : '\u25CB') + '</span>';
+          html += '<span>#' + p.id + ' ' + p.name + '</span>';
+          html += '<span class="problem-diff ' + p.difficulty.toLowerCase() + '">' + p.difficulty + '</span>';
+          html += '</div>';
+        });
+
+        html += '</div></div>';
+      }
+    });
+
+    sidebar.innerHTML = html || '<div style="padding:20px;color:var(--text-muted);text-align:center;">No problems found</div>';
+  });
+}
+
+function initKeyboard() {
+  document.addEventListener('keydown', function(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+      e.preventDefault();
+      document.getElementById('searchInput').focus();
+    }
+  });
+}
+
+// ===== TIMER =====
+function toggleTimer() {
+  if (timerRunning) {
+    stopTimer();
+  } else {
+    startTimer();
+  }
+}
+
+function startTimer() {
+  timerRunning = true;
+  var btn = document.getElementById('btnTimerToggle');
+  btn.textContent = 'Pause';
+  btn.className = 'btn btn-timer btn-timer-stop';
+  timerInterval = setInterval(function() {
+    timerSeconds++;
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function stopTimer() {
+  timerRunning = false;
+  var btn = document.getElementById('btnTimerToggle');
+  btn.textContent = 'Resume';
+  btn.className = 'btn btn-timer btn-timer-start';
+  clearInterval(timerInterval);
+}
+
+function resetTimer() {
+  timerRunning = false;
+  clearInterval(timerInterval);
+  timerSeconds = 0;
+  updateTimerDisplay();
+  var btn = document.getElementById('btnTimerToggle');
+  if (btn) {
+    btn.textContent = 'Start';
+    btn.className = 'btn btn-timer btn-timer-start';
+  }
+}
+
+function updateTimerDisplay() {
+  var el = document.getElementById('timerDisplay');
+  if (!el) return;
+  var mins = Math.floor(timerSeconds / 60);
+  var secs = timerSeconds % 60;
+  el.textContent = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+}
+
+function saveBestTime() {
+  if (!currentProblem || timerSeconds === 0) return;
+  var existing = bestTimes[currentProblem.id];
+  if (!existing || timerSeconds < existing) {
+    bestTimes[currentProblem.id] = timerSeconds;
+    localStorage.setItem('neetrust_best_times', JSON.stringify(bestTimes));
+  }
+  updateBestTimeDisplay();
+}
+
+function updateBestTimeDisplay() {
+  var el = document.getElementById('timerBest');
+  if (!el) return;
+  if (!currentProblem || !bestTimes[currentProblem.id]) {
+    el.textContent = '';
+    return;
+  }
+  var best = bestTimes[currentProblem.id];
+  var mins = Math.floor(best / 60);
+  var secs = best % 60;
+  el.textContent = 'Best: ' + String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+}
+
+// ===== DATA EXPORT / IMPORT =====
+function exportData() {
+  var data = {
+    version: 1,
+    timestamp: new Date().toISOString(),
+    completed: completed,
+    savedCode: savedCode,
+    bestTimes: bestTimes,
+    outputMode: outputMode
+  };
+  var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'neetrust_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function importData() {
+  document.getElementById('importFile').click();
+}
+
+function handleImport(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var data = JSON.parse(e.target.result);
+
+      if (data.completed) {
+        Object.keys(data.completed).forEach(function(k) {
+          if (data.completed[k]) completed[k] = true;
+        });
+        localStorage.setItem('neetrust_completed', JSON.stringify(completed));
+      }
+
+      if (data.savedCode) {
+        Object.keys(data.savedCode).forEach(function(k) {
+          savedCode[k] = data.savedCode[k];
+        });
+        localStorage.setItem('neetrust_code', JSON.stringify(savedCode));
+      }
+
+      if (data.bestTimes) {
+        Object.keys(data.bestTimes).forEach(function(k) {
+          if (!bestTimes[k] || data.bestTimes[k] < bestTimes[k]) {
+            bestTimes[k] = data.bestTimes[k];
+          }
+        });
+        localStorage.setItem('neetrust_best_times', JSON.stringify(bestTimes));
+      }
+
+      if (data.outputMode) {
+        setOutputMode(data.outputMode);
+      }
+
+      updateProgress();
+      renderSidebar();
+      if (currentProblem) {
+        updateBestTimeDisplay();
+        updateMarkButton();
+      }
+
+      alert('Data imported successfully! ' + Object.keys(data.completed || {}).length + ' problems, ' + Object.keys(data.bestTimes || {}).length + ' best times.');
+    } catch (err) {
+      alert('Invalid backup file: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+</script>
+</body>
+</html>
