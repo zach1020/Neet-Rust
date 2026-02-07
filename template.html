@@ -856,6 +856,137 @@ body::before {
   border-color: var(--neon-purple);
   color: var(--neon-purple);
 }
+
+/* ===== SETTINGS MODAL ===== */
+.settings-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+}
+
+.settings-overlay.open { display: flex; }
+
+.settings-modal {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  width: 420px;
+  max-width: 90vw;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 0 40px rgba(255,45,149,0.15), 0 20px 60px rgba(0,0,0,0.5);
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.settings-header h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.settings-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: var(--transition);
+}
+
+.settings-close:hover { color: var(--text-primary); background: var(--bg-card); }
+
+.settings-body { padding: 24px; }
+
+.settings-section {
+  margin-bottom: 24px;
+}
+
+.settings-section:last-child { margin-bottom: 0; }
+
+.settings-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+.settings-section-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.settings-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-clear {
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.btn-clear:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+
+.btn-clear .clear-label { flex: 1; }
+.btn-clear .clear-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.btn-danger {
+  border-color: rgba(255,45,149,0.4);
+  color: var(--neon-pink);
+}
+
+.btn-danger:hover {
+  background: rgba(255,45,149,0.1);
+  border-color: var(--neon-pink);
+  color: var(--neon-pink);
+  box-shadow: 0 0 16px var(--neon-pink-glow);
+}
+
+.settings-divider {
+  border: none;
+  border-top: 1px solid var(--border-color);
+  margin: 20px 0;
+}
 </style>
 </head>
 <body>
@@ -890,6 +1021,7 @@ body::before {
         <div class="data-actions">
           <button class="btn-data" onclick="exportData()" title="Export your progress as JSON">Export</button>
           <button class="btn-data" onclick="importData()" title="Import progress from JSON backup">Import</button>
+          <button class="btn-data" onclick="openSettings()" title="Settings">Settings</button>
           <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)">
         </div>
       </div>
@@ -969,6 +1101,42 @@ body::before {
         </div>
       </div>
     </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="settings-overlay" id="settingsOverlay" onclick="if(event.target===this)closeSettings()">
+    <div class="settings-modal">
+      <div class="settings-header">
+        <h2>Settings</h2>
+        <button class="settings-close" onclick="closeSettings()">&times;</button>
+      </div>
+      <div class="settings-body">
+        <div class="settings-section">
+          <div class="settings-section-title">Data Management</div>
+          <div class="settings-section-desc">
+            Export your data before clearing to keep a backup. These actions cannot be undone.
+          </div>
+          <div class="settings-actions">
+            <button class="btn-clear" onclick="clearProgress()">
+              <span class="clear-label">Clear Progress</span>
+              <span class="clear-count" id="clearProgressCount">0 completed</span>
+            </button>
+            <button class="btn-clear" onclick="clearSavedCode()">
+              <span class="clear-label">Clear Saved Code</span>
+              <span class="clear-count" id="clearCodeCount">0 saved</span>
+            </button>
+            <button class="btn-clear" onclick="clearBestTimes()">
+              <span class="clear-label">Clear Best Times</span>
+              <span class="clear-count" id="clearTimesCount">0 records</span>
+            </button>
+            <hr class="settings-divider">
+            <button class="btn-clear btn-danger" onclick="clearAllData()">
+              <span class="clear-label">Clear All Data — Clean Slate</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1721,6 +1889,87 @@ function handleImport(event) {
   reader.readAsText(file);
   event.target.value = '';
 }
+
+// ===== SETTINGS =====
+function openSettings() {
+  updateSettingsCounts();
+  document.getElementById('settingsOverlay').classList.add('open');
+}
+
+function closeSettings() {
+  document.getElementById('settingsOverlay').classList.remove('open');
+}
+
+function updateSettingsCounts() {
+  document.getElementById('clearProgressCount').textContent = Object.keys(completed).length + ' completed';
+  document.getElementById('clearCodeCount').textContent = Object.keys(savedCode).length + ' saved';
+  document.getElementById('clearTimesCount').textContent = Object.keys(bestTimes).length + ' records';
+}
+
+function clearProgress() {
+  var count = Object.keys(completed).length;
+  if (count === 0) { alert('No progress data to clear.'); return; }
+  if (!confirm('Clear all progress? This will unmark ' + count + ' completed problem(s). This cannot be undone.')) return;
+  completed = {};
+  localStorage.removeItem('neetrust_completed');
+  updateProgress();
+  renderSidebar();
+  if (currentProblem) updateMarkButton();
+  updateSettingsCounts();
+}
+
+function clearSavedCode() {
+  var count = Object.keys(savedCode).length;
+  if (count === 0) { alert('No saved code to clear.'); return; }
+  if (!confirm('Clear all saved code? ' + count + ' solution(s) will be reset to starter templates. This cannot be undone.')) return;
+  savedCode = {};
+  localStorage.removeItem('neetrust_code');
+  if (currentProblem && editor) {
+    editor.setValue(currentProblem.starter);
+  }
+  updateSettingsCounts();
+}
+
+function clearBestTimes() {
+  var count = Object.keys(bestTimes).length;
+  if (count === 0) { alert('No best times to clear.'); return; }
+  if (!confirm('Clear all best times? ' + count + ' personal record(s) will be erased. This cannot be undone.')) return;
+  bestTimes = {};
+  localStorage.removeItem('neetrust_best_times');
+  if (currentProblem) updateBestTimeDisplay();
+  updateSettingsCounts();
+}
+
+function clearAllData() {
+  if (!confirm('Clear ALL data? This will erase all progress, saved code, best times, and preferences. You will start with a completely clean slate.\n\nThis cannot be undone.')) return;
+  completed = {};
+  savedCode = {};
+  bestTimes = {};
+  outputMode = 'simple';
+  localStorage.removeItem('neetrust_completed');
+  localStorage.removeItem('neetrust_code');
+  localStorage.removeItem('neetrust_best_times');
+  localStorage.removeItem('neetrust_output_mode');
+  setOutputMode('simple');
+  updateProgress();
+  renderSidebar();
+  if (currentProblem) {
+    updateMarkButton();
+    updateBestTimeDisplay();
+    if (editor) editor.setValue(currentProblem.starter);
+  }
+  resetTimer();
+  updateSettingsCounts();
+  closeSettings();
+  alert('All data cleared. Clean slate!');
+}
+
+// Close settings with Escape
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && document.getElementById('settingsOverlay').classList.contains('open')) {
+    closeSettings();
+  }
+});
 </script>
 </body>
 </html>
